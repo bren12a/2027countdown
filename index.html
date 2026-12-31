@@ -14,7 +14,7 @@ canvas.f{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #msg{display:none;flex-direction:column;align-items:center;justify-content:center;line-height:1.02}
 .w{display:inline-block}#idle{font-family:var(--f);font-weight:700;color:var(--c);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;line-height:1}#clk{display:none;color:var(--c);padding:10%;box-sizing:border-box;filter:drop-shadow(0 7px 0 rgba(0,0,0,.5))}details{border-top:1px solid #263040;padding:4px 0}summary{cursor:pointer;padding:6px 0;color:#9fb3d1;font-weight:600}#tl{position:relative;height:36px;background:#10151c;border-radius:6px;margin:6px 0}#tl i{position:absolute;top:8px;width:11px;height:11px;border-radius:50%;margin-left:-5px}#panel .st b.t{color:#ffb454}
 #num span b,#num span i{grid-area:1/1;font:inherit}#num span i{background:linear-gradient(color-mix(in srgb,var(--c),#fff 60%),color-mix(in srgb,var(--c),#8d949a 55%));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-shadow:none}
-#num{top:calc(var(--bh,15%)*.8)!important;height:calc(100% - var(--bh,15%)*.8)!important}#msg,#idle,#clk{top:var(--bh,15%)!important;height:calc(100% - var(--bh,15%))!important}#msg div{white-space:nowrap}#ad{display:none;object-fit:cover}
+#num{top:calc(var(--bh,15%)*.8)!important;height:calc(100% - var(--bh,15%)*.8)!important}#msg,#idle,#clk,#nx{top:var(--bh,15%)!important;height:calc(100% - var(--bh,15%))!important}#nx{display:none;flex-direction:column;align-items:center;justify-content:center;font-family:var(--f);font-weight:700;color:var(--c);line-height:1.15;pointer-events:none;text-align:center}#nx ul{margin:.6em 0 0;padding:0 0 0 1.1em;column-gap:1.4em;text-align:left;list-style:disc}#nx li{break-inside:avoid}#msg .sb{white-space:normal;max-width:84%;line-height:1.1}#msg div{white-space:nowrap}#ad{display:none;object-fit:cover}
 .sg{position:fixed;z-index:2;transform-origin:50% 100%;background:linear-gradient(90deg,#08090b,#262b31 45%,#0d0f12);border-radius:2px 2px 0 0;pointer-events:none}.sg::before{content:"";position:absolute;left:-10%;right:-10%;top:0;height:16%;background:#040506;border-radius:1px}
 #sp{top:0!important;bottom:auto!important;height:var(--bh,15%)!important;background:var(--bc,#34383d);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #15181b}#sp img{max-height:62%;max-width:60%}#sp span{font:italic 900 7cqw Arial,sans-serif;letter-spacing:.14em;color:#fff}
 #yr{position:fixed;z-index:5;left:50%;transform:translateX(-50%);font-family:var(--yf,Anton),Impact,sans-serif;line-height:.9;color:#5b626b;text-shadow:0 .03em 0 #1b1f24;pointer-events:none;white-space:nowrap;transition:color .8s,text-shadow .8s}
@@ -36,21 +36,115 @@ canvas.f{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #panel select,#panel input[type=number]{background:#10151c;color:inherit;border:1px solid #333c4a;border-radius:4px;padding:4px}.sm{color:#7d8896;font-size:11px;margin:4px 0}
 </style></head><body>
 <canvas id="sky" class="f"></canvas><canvas id="smoke" class="f"></canvas><canvas id="fx" class="f"></canvas>
-<div id="pole"></div><div id="screen" class="glow"><canvas id="dfx"></canvas><div id="num"></div><div id="msg"></div><div id="idle"></div><svg id="clk"></svg><div id="sp"></div><img id="ad" alt=""></div><div id="yr"></div><div id="sgs"></div><div id="ball"></div>
+<div id="pole"></div><div id="screen" class="glow"><canvas id="dfx"></canvas><div id="num"></div><div id="msg"></div><div id="idle"></div><svg id="clk"></svg><div id="nx"></div><div id="sp"></div><img id="ad" alt=""></div><div id="yr"></div><div id="sgs"></div><div id="ball"></div>
 <div id="hint">Press M for settings</div><aside id="panel"></aside>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),R=Math.random;
 const TZ=[["Etc/GMT+12","Baker Island"],["Pacific/Pago_Pago","American Samoa"],["Pacific/Honolulu","Hawaii"],["Pacific/Marquesas","the Marquesas"],["America/Anchorage","Alaska"],["America/Los_Angeles","Los Angeles"],["America/Denver","Denver"],["America/Chicago","Chicago"],["America/New_York","New York"],["America/Halifax","Halifax"],["America/St_Johns","Newfoundland"],["America/Sao_Paulo","São Paulo"],["Atlantic/South_Georgia","South Georgia"],["Atlantic/Azores","the Azores"],["Europe/London","London"],["Europe/Paris","Paris"],["Europe/Athens","Athens"],["Europe/Moscow","Moscow"],["Asia/Tehran","Tehran"],["Asia/Dubai","Dubai"],["Asia/Kabul","Kabul"],["Asia/Karachi","Karachi"],["Asia/Kolkata","India"],["Asia/Kathmandu","Nepal"],["Asia/Dhaka","Dhaka"],["Asia/Yangon","Myanmar"],["Asia/Bangkok","Bangkok"],["Asia/Shanghai","Beijing"],["Australia/Eucla","Eucla"],["Asia/Tokyo","Tokyo"],["Australia/Darwin","Darwin"],["Australia/Adelaide","Adelaide"],["Australia/Brisbane","Brisbane"],["Australia/Sydney","Sydney"],["Australia/Lord_Howe","Lord Howe Island"],["Pacific/Guadalcanal","the Solomon Islands"],["Pacific/Fiji","Fiji"],["Pacific/Auckland","Auckland"],["Pacific/Chatham","the Chatham Islands"],["Pacific/Kiritimati","Kiritimati"]];
-const D={bannerH:15,bannerC:"#34383d",adOn:true,adEvery:90,adDur:10,sponsor:true,clock:true,clkEvery:60,clkDur:12,numSize:.8,color:"#e9eef0",font:"Barlow Condensed",scale:1,ballSize:1,poleSize:1,dark:.5,stars:true,glow:true,fw:true,cf:true,music:true,vol:.6,rev:.25,echo:.15,sfx:.7,tick:false,cdAt:60};
+const D={bannerH:15,bannerC:"#34383d",adOn:true,adEvery:90,adDur:10,nxOn:true,nxEvery:75,nxDur:10,sponsor:true,clock:true,clkEvery:60,clkDur:12,numSize:.8,color:"#e9eef0",font:"Barlow Condensed",scale:1,ballSize:1,poleSize:1,dark:.5,stars:true,glow:true,fw:true,cf:true,music:true,vol:.6,rev:.25,echo:.15,sfx:.7,tick:false,cdAt:60};
 let C={...D};try{Object.assign(C,JSON.parse(localStorage.getItem("mcs")||"{}"))}catch(e){}
-let zk=-1,Z=[],test=null,showClk=false,clkEnd=0,nextClk=Date.now()+8e3,lastIdle="",cdF=0,slogo="",yimg="",lastY="",ads=[],adI=0,showAd=false,adEnd=0,nextAd=Date.now()+15e3,SG=[],lastNum=-1,lastTxt=null,lastB=-9,evKey=0,holdUp=0,bp=0,lt=0,lsk=0,lead={},dT=0,bcls="",bimg="",CUS=[];
+let zk=-1,Z=[],test=null,showClk=false,clkEnd=0,nextClk=Date.now()+8e3,lastIdle="",cdF=0,slogo="",yimg="",lastY="",ads=[],adI=0,showAd=false,adEnd=0,nextAd=Date.now()+15e3,showNx=false,nxEnd=0,nextNx=Date.now()+25e3,lastNx="",SG=[],lastNum=-1,lastTxt=null,lastB=-9,evKey=0,holdUp=0,bp=0,lt=0,lsk=0,lead={},dT=0,bcls="",bimg="",CUS=[];
 const now=()=>Date.now(),sz={S:300,W:1,H:1,T:0,d:60};
 const off=(tz,t)=>{const p=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"}).formatToParts(t),g=k=>+p.find(x=>x.type==k).value;return Date.UTC(g("year"),g("month")-1,g("day"),g("hour"),g("minute"),g("second"))-Math.floor(t/1e3)*1e3};
-function zones(t){const k=Math.floor(t/3e4);if(k===zk)return Z;zk=k;const m=new Map();for(const[tz,nm]of TZ){let o;try{o=off(tz,t)}catch(e){continue}if(!m.has(o))m.set(o,{nm,o})}return Z=[...m.values()]}
-const nextMid=(z,t)=>(Math.floor((t+z.o)/864e5)+1)*864e5-z.o;
-function state(t){let best=null,cel=null;for(const z of zones(t)){const n=nextMid(z,t),ago=t-(n-864e5);if(ago<45e3){if(!cel||ago<cel.ago)cel={z,n,ago}}else if(!best||n<best.n)best={z,n}}return{best,cel}}
-function hol(z,n){const d=new Date(n-864e5+z.o),m=d.getUTCMonth()+1,y=d.getUTCDate();return m==1&&y==1?"HAPPY NEW YEAR":m==12&&y==25?"MERRY CHRISTMAS":m==10&&y==31?"HAPPY HALLOWEEN":""}
+function zones(t){const k=Math.floor(t/6e4);if(k!==zk){zk=k;for(const e of PL){try{e.n=nmid(e,t);e.no=e.o;const p=nmid(e,t-45e3);e.po=e.o;e.pn=p<=t?p:0;e.o=off(e.tz,t)}catch(x){e.n=1e18;e.pn=0}}}for(const e of PL)if(t>=e.n){e.pn=e.n;e.po=e.no;e.n=nmid(e,t);e.no=e.o}return PL}
+const PL=`Etc/GMT+12|Baker Island,Howland Island
+Pacific/Pago_Pago|American Samoa,Niue,Midway
+Pacific/Honolulu|Hawaii,Honolulu,Cook Islands,Tahiti
+Pacific/Marquesas|the Marquesas
+America/Anchorage|Alaska,Anchorage
+America/Los_Angeles|Los Angeles,California,Seattle,Las Vegas,Vancouver,Tijuana
+America/Denver|Denver,Colorado,Salt Lake City,Calgary,Edmonton
+America/Phoenix|Arizona,Phoenix
+America/Chicago|Chicago,Texas,Dallas,Houston,Winnipeg,Mexico City
+America/Guatemala|Guatemala,Costa Rica,El Salvador,Honduras
+America/New_York|New York,Washington D.C.,Toronto,Montreal,Miami,Atlanta,Boston
+America/Bogota|Colombia,Peru,Ecuador,Panama,Jamaica
+America/Halifax|Halifax,Nova Scotia,Bermuda
+America/Puerto_Rico|Puerto Rico,Dominican Republic
+America/Caracas|Venezuela
+America/La_Paz|Bolivia
+America/St_Johns|Newfoundland
+America/Sao_Paulo|São Paulo,Brazil,Rio de Janeiro
+America/Argentina/Buenos_Aires|Argentina,Buenos Aires,Uruguay
+Atlantic/South_Georgia|South Georgia
+America/Noronha|Fernando de Noronha
+Atlantic/Azores|the Azores
+Atlantic/Cape_Verde|Cape Verde
+Europe/London|London,United Kingdom,Dublin,Ireland,Lisbon,Portugal
+Atlantic/Reykjavik|Iceland
+Africa/Abidjan|Ghana,Senegal,Ivory Coast
+Europe/Paris|Paris,France,Berlin,Germany,Rome,Italy,Madrid,Spain,Amsterdam,Vienna,Stockholm,Warsaw
+Africa/Lagos|Nigeria,Cameroon,Algeria
+Europe/Athens|Athens,Greece,Helsinki,Finland,Ukraine,Romania,Bulgaria
+Africa/Cairo|Cairo,Egypt
+Africa/Johannesburg|South Africa,Johannesburg,Zimbabwe,Zambia
+Asia/Jerusalem|Israel,Jerusalem
+Europe/Moscow|Moscow,Russia,Belarus,Turkey,Istanbul
+Africa/Nairobi|Kenya,Ethiopia,Tanzania
+Asia/Riyadh|Saudi Arabia,Iraq,Kuwait,Qatar
+Asia/Tehran|Tehran,Iran
+Asia/Dubai|Dubai,United Arab Emirates,Oman
+Asia/Baku|Azerbaijan
+Asia/Tbilisi|Georgia
+Asia/Yerevan|Armenia
+Indian/Mauritius|Mauritius
+Asia/Kabul|Kabul,Afghanistan
+Asia/Karachi|Karachi,Pakistan
+Asia/Tashkent|Uzbekistan
+Asia/Almaty|Kazakhstan
+Indian/Maldives|Maldives
+Asia/Kolkata|India,Delhi,Mumbai,Sri Lanka
+Asia/Kathmandu|Nepal
+Asia/Dhaka|Dhaka,Bangladesh
+Asia/Thimphu|Bhutan
+Asia/Yangon|Myanmar
+Asia/Bangkok|Bangkok,Thailand,Vietnam,Cambodia
+Asia/Jakarta|Jakarta,Indonesia
+Asia/Shanghai|Beijing,China,Shanghai,Hong Kong,Taiwan
+Asia/Singapore|Singapore
+Asia/Manila|the Philippines,Manila
+Asia/Kuala_Lumpur|Malaysia
+Australia/Perth|Perth,Western Australia
+Australia/Eucla|Eucla
+Asia/Tokyo|Japan,Tokyo,Hokkaido,Osaka
+Asia/Seoul|South Korea,Seoul
+Asia/Pyongyang|North Korea
+Pacific/Palau|Palau
+Australia/Darwin|Darwin,Northern Territory
+Australia/Brisbane|Brisbane,Queensland
+Pacific/Guam|Guam
+Pacific/Port_Moresby|Papua New Guinea
+Asia/Vladivostok|Vladivostok
+Australia/Adelaide|Adelaide,South Australia
+Australia/Sydney|Sydney,Canberra,Melbourne,Hobart,New South Wales,Victoria,Tasmania
+Pacific/Guadalcanal|the Solomon Islands
+Pacific/Efate|Vanuatu
+Pacific/Noumea|New Caledonia
+Asia/Magadan|Magadan
+Australia/Lord_Howe|Lord Howe Island
+Pacific/Fiji|Fiji
+Pacific/Tarawa|Kiribati,Tuvalu
+Asia/Kamchatka|Kamchatka
+Pacific/Kwajalein|the Marshall Islands
+Pacific/Norfolk|Norfolk Island
+Pacific/Auckland|Auckland,New Zealand,Wellington
+Pacific/Tongatapu|Tonga
+Pacific/Apia|Samoa
+Pacific/Fakaofo|Tokelau
+Pacific/Chatham|the Chatham Islands
+Pacific/Kiritimati|Kiritimati,Line Islands`.split("\n").map(l=>{const[tz,n]=l.split("|");return{tz,nm:n.split(","),n:1e18,pn:0,o:0,po:0}});
+function nmid(e,t){const o=off(e.tz,t);let n=(Math.floor((t+o)/864e5)+1)*864e5-o;const o2=off(e.tz,n);if(o2!==o)n=(Math.floor((t+o2)/864e5)+1)*864e5-o2;e.o=o2;return n}
+const grp=(es,o)=>{const pl=[],add=x=>{if(!pl.includes(x))pl.push(x)};es[0].nm.slice(0,3).forEach(add);es.slice(1).forEach(e=>add(e.nm[0]));for(const e of es)e.nm.forEach(add);return{nm:pl[0],places:pl,o}};
+const subOf=p=>{if(!p||p.length<2)return"";const o=p.slice(1),s=o.slice(0,5).map(x=>x.toUpperCase());return"ALONG WITH "+(s.length>1&&o.length<=5?s.slice(0,-1).join(", ")+(s.length>2?",":"")+" AND "+s[s.length-1]:s.join(", "))+(o.length>5?", ETC.":"")+"!"};
+function nxHtml(b,r){const s=Math.ceil(r/1e3),p=n=>String(n).padStart(2,"0"),f=sz.S*.05,pl=b.z.places.slice(0,14),mo=b.z.places.length-pl.length;return`<div style="font-size:${f*1.3}px;text-shadow:${sh(f*1.3)}">NEXT: IN ${p(Math.floor(s/3600))}:${p(Math.floor(s/60)%60)}:${p(s%60)}</div><ul style="font-size:${f}px;text-shadow:${sh(f)};columns:${pl.length>6?2:1}">${pl.map(x=>"<li>"+x.toUpperCase()+"</li>").join("")}</ul>`+(mo>0?`<div style="font-size:${f*.8}px">+${mo} MORE</div>`:"")}
+function state(t){const E=zones(t);let bn=1e18,cp=0;const ic=e=>e.pn&&t-e.pn<45e3;for(const e of E){if(ic(e)){if(e.pn>cp)cp=e.pn}else if(e.n<bn)bn=e.n}const pick=(es,key,day)=>{const gs=[...new Set(es.map(e=>e[key]))].map(o=>grp(es.filter(e=>e[key]===o),o));return gs.sort((a,b)=>(HR[hol(b,day)]||0)-(HR[hol(a,day)]||0))[0]};return{best:{z:pick(E.filter(e=>e.n===bn&&!ic(e)),"no",bn+864e5),n:bn},cel:cp?{z:pick(E.filter(e=>e.pn===cp),"po",cp+864e5),n:cp+864e5,ago:t-cp}:null}}
+const HD={"1/1":["HAPPY NEW YEAR","NEW YEAR"],"2/14":["HAPPY VALENTINE'S DAY","VALENTINE'S DAY"],"3/17":["HAPPY ST. PATRICK'S DAY","ST. PATRICK'S DAY"],"10/31":["HAPPY HALLOWEEN","HALLOWEEN"],"12/24":["MERRY CHRISTMAS EVE","CHRISTMAS EVE"],"12/25":["MERRY CHRISTMAS","CHRISTMAS"],"12/31":["HAPPY NEW YEAR'S EVE","NEW YEAR'S EVE"]},TH={"HAPPY NEW YEAR":[[40,55],[40,55],[190,215]],"MERRY CHRISTMAS":[[0,8],[120,140]],"MERRY CHRISTMAS EVE":[[0,8],[120,140]],"HAPPY HALLOWEEN":[[22,32],[270,290]],"HAPPY VALENTINE'S DAY":[[340,350],[0,8]],"HAPPY ST. PATRICK'S DAY":[[110,140]]};
+const HR={"HAPPY NEW YEAR":5,"MERRY CHRISTMAS":4,"HAPPY HALLOWEEN":3,"HAPPY VALENTINE'S DAY":3,"HAPPY ST. PATRICK'S DAY":3,"MERRY CHRISTMAS EVE":2,"HAPPY NEW YEAR'S EVE":2};
+function hd(z,n){const d=new Date(n-864e5+z.o);return HD[(d.getUTCMonth()+1)+"/"+d.getUTCDate()]||null}
+function hol(z,n){const h=hd(z,n);return h?h[0]:""}
+function tmv(){const v=$("#tm").value;if(v!=="auto")return v;const d=new Date(Date.now()+864e5),h=HD[(d.getMonth()+1)+"/"+d.getDate()];return h?h[0]:""}
+function ul(St){const b=St.best,h=b.z.test?Object.values(HD).find(v=>v[0]===test.hol)||null:hd(b.z,b.n+864e5);if(!h)return"MIDNIGHT";return h[0]==="HAPPY NEW YEAR"?String(b.z.test?new Date().getFullYear()+1:new Date(b.n+b.z.o).getUTCFullYear()):h[1]}
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function sh(f,x=-.3){const d=Math.max(3,Math.round(f*.07)),[r,g,b]=rgb(C.color),s=[];for(let i=1;i<=d;i++){const k=.55-.35*i/d;s.push(`${(i*x).toFixed(1)}px ${i}px 0 rgb(${r*k|0},${g*k|0},${b*k|0})`)}return s.join(",")}
 
@@ -66,7 +160,7 @@ if(this.snd)boom(lv);this.fl.push({x,y,l:8,r:60+lv*25});
 for(let i=0;i<n;i++){const a=ty=="ri"?i/n*6.283:R()*6.283,v=ty=="ri"?sp:ty=="pa"?sp*1.1:sp*(.4+.6*R()),w=ty=="wi";this.p.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:w?110+R()*40:ty=="pa"?95:55+R()*30,m:w?150:70,h:w?38:h+(lv>=5?R()*40-20:0),s:w?80:90,li:w?65:60,g:w?.045:.035,d:w?.975:.985,sz:ty=="pa"?3:1.8,cr:lv>=5&&R()<.15})}
 if(lv>=6)setTimeout(()=>this.burst(x+(R()-.5)*160,y+(R()-.5)*100,lv-1,hr),260);
 for(let i=0;i<lv+3;i++)this.puff(x+(R()-.5)*90,y+(R()-.5)*90,.06+lv*.01,70+lv*12,500+R()*300)}
-confetti(n){const W=this.c.width;for(let i=0;i<n;i++)this.p.push({x:R()*W,y:-10-R()*60,vx:(R()-.5)*1.5,vy:1+R()*2,l:160+R()*100,m:200,h:R()<.5?20+R()*20:R()*15,g:.01,d:.99,sz:5+R()*5,c:1})}
+confetti(n,hs){const W=this.c.width;for(let i=0;i<n;i++)this.p.push({x:R()*W,y:-10-R()*60,vx:(R()-.5)*1.5,vy:1+R()*2,l:160+R()*100,m:200,h:hs?hs[Math.floor(R()*hs.length)][0]+R()*8:(R()<.5?20+R()*20:R()*15),g:.01,d:.99,sz:5+R()*5,c:1})}
 step(dt){const f=dt*60,x=this.x,W=this.c.width,H=this.c.height,p=this.p;
 if(!p.length&&!this.k.length&&!this.fl.length)x.clearRect(0,0,W,H);else{
 x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,.2)";x.fillRect(0,0,W,H);x.globalCompositeOperation="lighter";
@@ -92,8 +186,8 @@ function beep(fr){if(!AC||!C.sfx)return;const o=AC.createOscillator(),g=AC.creat
 /* ---------- display ---------- */
 const BK=[{transform:"scale(.35)",opacity:0},{transform:"scale(1.12)",opacity:1,offset:.6},{transform:"scale(.96)",offset:.8},{transform:"scale(1)"}];
 function setNum(n){const el=$("#num");el.innerHTML="";if(n==null)return;const s=document.createElement("span");s.innerHTML=`<b>${n}</b><i>${n}</i>`;el.appendChild(s);s.animate([{transform:"scale(1)",easing:"cubic-bezier(.215,.61,.355,1)"},{transform:"scale(1.08)",offset:.5,easing:"cubic-bezier(.55,.055,.675,.19)"},{transform:"scale(1)"}],{duration:1000,fill:"both"})}
-function setMsg(text,big){const m=$("#msg"),S=sz.S,A=S*(1-(C.sponsor?C.bannerH:0)/100),ws=text.split(" ");let f=S*(big?.36:.2),ls;for(;f>10;f*=.94){ls=[];let cur="";for(const w of ws){const t=cur?cur+" "+w:w;if(!cur||t.length*f*.46<=S*.8)cur=t;else{ls.push(cur);cur=w}}ls.push(cur);if((ls.length+(test?.5:0))*f*1.02<=A*.72&&ls.every(l=>l.length*f*.46<=S*.82))break}
-m.style.fontSize=f+"px";m.style.textShadow=sh(f);m.innerHTML=ls.map(l=>"<div>"+l.split(" ").map(w=>'<span class="w">'+w+"</span>").join(" ")+"</div>").join("")+(test?`<div style="font-size:${f*.38}px;margin-top:${f*.2}px">THIS IS A TEST</div>`:"");const bad=()=>m.clientHeight&&([...m.children].reduce((a,d)=>a+d.offsetHeight,0)>m.clientHeight*.8||[...m.children].some(d=>d.offsetWidth>m.clientWidth*.86));for(let i=0;i<14&&f>10&&bad();i++){f*=.93;m.style.fontSize=f+"px";m.style.textShadow=sh(f);if(test&&m.lastChild)m.lastChild.style.fontSize=f*.38+"px"}}
+function setMsg(text,big,sub){const m=$("#msg"),S=sz.S,A=S*(1-(C.sponsor?C.bannerH:0)/100),ws=text.split(" ");let f=S*(big?.36:.2),ls;for(;f>10;f*=.94){ls=[];let cur="";for(const w of ws){const t=cur?cur+" "+w:w;if(!cur||t.length*f*.46<=S*.8)cur=t;else{ls.push(cur);cur=w}}ls.push(cur);if((ls.length+(test?.5:0)+(sub?.9:0))*f*1.02<=A*.72&&ls.every(l=>l.length*f*.46<=S*.82))break}
+m.style.fontSize=f+"px";m.style.textShadow=sh(f);m.innerHTML=ls.map(l=>"<div>"+l.split(" ").map(w=>'<span class="w">'+w+"</span>").join(" ")+"</div>").join("")+(sub?`<div class="sb" style="font-size:${f*.3}px;margin-top:${f*.25}px;text-shadow:${sh(f*.3)}">${sub}</div>`:"")+(test?`<div style="font-size:${f*.38}px;margin-top:${f*.2}px">THIS IS A TEST</div>`:"");const bad=()=>m.clientHeight&&([...m.children].reduce((a,d)=>a+d.offsetHeight,0)>m.clientHeight*.8||[...m.children].some(d=>d.offsetWidth>m.clientWidth*.86));for(let i=0;i<14&&f>10&&bad();i++){f*=.93;m.style.fontSize=f+"px";m.style.textShadow=sh(f);m.querySelectorAll(".sb").forEach(x=>{x.style.fontSize=f*.3+"px";x.style.textShadow=sh(f*.3)});if(test&&m.lastChild&&!m.lastChild.classList.contains("sb"))m.lastChild.style.fontSize=f*.38+"px"}}
 function bounce(first){document.querySelectorAll(".w").forEach((w,i)=>w.animate(first?[{transform:"scale(0)"},{transform:"scale(.85)",offset:.001,easing:"ease-out"},{transform:"scale(1)",offset:.45,easing:"ease-in-out"},{transform:"scale(1.07)"}]:[{transform:"scale(1.07)",easing:"ease-in-out"},{transform:"scale(1.14)",offset:.5,easing:"ease-in-out"},{transform:"scale(1.07)"}],{duration:first?1600:1400,delay:i*800,fill:"both"}))}
 const togo=r=>{const h=Math.floor(r/36e5);if(h>=1)return h+" HOUR"+(h>1?"S":"")+" TO GO!";const m=Math.max(1,Math.ceil(r/6e4));return m+" MINUTE"+(m>1?"S":"")+" TO GO!"};
 function layout(){const W=innerWidth,H=innerHeight,S=Math.min(W*.7,H*.62)*C.scale,T=Math.max(10,H-S-H*.05),d=S*.26*C.ballSize,pw=Math.max(4,S*.02*C.poleSize);Object.assign(sz,{S,W,H,T,d});
@@ -119,10 +213,10 @@ const SCH=L=>L==60?{59:1,45:2,30:3,15:4,10:5}:{[L]:1,[Math.round(L/2)]:3,5:4};
 function onNum(n,L){const sch=SCH(L);if(C.fw){if(sch[n])fire(sch[n]);CUS.forEach(c=>c.s===n&&fire(c.l))}
 const ca=cdas[L];if(n===(L==60?C.cdAt:L)&&ca){ca.volume=C.sfx;ca.currentTime=0;ca.play().catch(()=>{})}
 if(C.tick&&n<=10&&n>0)beep(880)}
-function celStart(c){C.fw&&fire(6);C.fw&&CUS.forEach(x=>x.s===0&&fire(x.l));if(C.cf)dfx.confetti(140);if(C.tick)beep(1320)}
-function frame(ts){const dt=Math.min(.06,(ts-lt)/1e3||.016);lt=ts;const t=now();let St,L=60;if(test&&t>=test.end+45e3)test=null;if(test&&t>=test.at){L=test.L;const z={nm:test.nm,o:0},ago=t-test.end;St={cel:ago>=0?{z,n:test.end+1e9,ago,test:1}:null,best:{z,n:test.end}}}else St=state(t);const cel=St.cel;
-let key,r=St.best.n-t,tgt=0,lit=false,show="",txt="",num=null,gold=false;
-if(cel){key=cel.n;tgt=1;lit=false;if(cel.ago<32e3){show="msg";const h=cel.test?test.hol:hol(cel.z,cel.n);txt=h?`${h} ${cel.z.nm.toUpperCase()}!`:`IT IS MIDNIGHT IN ${cel.z.nm.toUpperCase()}`}}
+function celStart(c){const hn=c.test?test.hol:hol(c.z,c.n);C.fw&&fire(6);if(C.fw&&hn==="HAPPY NEW YEAR")setTimeout(()=>fire(6),1500);C.fw&&CUS.forEach(x=>x.s===0&&fire(x.l));if(C.cf)dfx.confetti(hn==="HAPPY NEW YEAR"?220:140,TH[hn]);if(C.tick)beep(1320)}
+function frame(ts){const dt=Math.min(.06,(ts-lt)/1e3||.016);lt=ts;const t=now();let St,L=60;if(test&&t>=test.end+45e3)test=null;if(test&&t>=test.at){L=test.L;const z={nm:test.nm,o:0,places:test.pl,test:1},ago=t-test.end;St={cel:ago>=0?{z,n:test.end+1e9,ago,test:1}:null,best:{z,n:test.end}}}else St=state(t);const cel=St.cel;
+let key,r=St.best.n-t,tgt=0,lit=false,show="",txt="",sub="",num=null,gold=false;
+if(cel){key=cel.n;tgt=1;lit=false;if(cel.ago<32e3){show="msg";const h=cel.test?test.hol:hol(cel.z,cel.n);txt=h?`${h} ${cel.z.nm.toUpperCase()}!`:`IT IS MIDNIGHT IN ${cel.z.nm.toUpperCase()}`;sub=subOf(cel.z.places)}}
 else{key=St.best.n;if(r<=L*1e3){num=Math.ceil(r/1e3);show="num";const B=Math.min(3e4,L*1e3);if(r<=B){tgt=1-r/B;lit=true}}else show="idle"}
 if(holdUp===key){tgt=0;lit=false}
 if(num!==lastNum){lastNum=num;if(num!=null)onNum(num,L);setNum(num)}
@@ -130,12 +224,12 @@ if(cel&&evKey!==cel.n){evKey=cel.n;celStart(cel)}
 const m=$("#msg");m.style.display=show==="msg"?"flex":"none";
 {const zz=cel?cel.z:St.best.z,ny=!!cel&&(cel.test?test.hol==="HAPPY NEW YEAR":hol(cel.z,cel.n)==="HAPPY NEW YEAR");let Y=new Date(t+zz.o).getUTCFullYear();if(!(ny&&!cel.test))Y++;const yk=Y+yimg;if(yk!==lastY){lastY=yk;$("#yr").innerHTML=yimg?`<img src="${yimg}">`:Y}$("#yr").classList.toggle("lit",ny)}
 if(C.cdAt==59.5&&L==60&&num!=null&&r<=59500&&cdF!==key&&cdas[60]){cdF=key;const ca=cdas[60];ca.volume=C.sfx;ca.currentTime=0;ca.play().catch(()=>{})}
-const idl=$("#idle"),ckk=$("#clk"),nw=Date.now();let va=false;
-if(show==="idle"){if(C.clock){if(!showClk&&nw>=nextClk){showClk=true;clkEnd=nw+C.clkDur*1e3}else if(showClk&&nw>clkEnd){showClk=false;nextClk=nw+C.clkEvery*1e3*(.5+R())}}if(!showAd&&C.adOn&&ads.length&&nw>=nextAd){showAd=true;adEnd=nw+C.adDur*1e3;adI=Math.floor(R()*ads.length)}else if(showAd&&nw>adEnd){showAd=false;nextAd=nw+C.adEvery*1e3*(.5+R())}va=showAd&&ads.length>0;const vc=C.clock&&showClk&&!va;fade(ckk,vc,"block");fade(idl,!vc,"flex");
-if(vc)clockTick();else{const s=Math.ceil(r/1e3),p=n=>String(n).padStart(2,"0"),tx=p(Math.floor(s/3600))+":"+p(Math.floor(s/60)%60)+":"+p(s%60),k=tx+St.best.z.nm;if(k!==lastIdle){lastIdle=k;const f=sz.S*.2,g=sz.S*.045;idl.innerHTML=`<div style="font-size:${f}px;text-shadow:${sh(f)};font-variant-numeric:tabular-nums">${tx}</div><div style="font-size:${g}px;margin-top:${g}px;text-shadow:${sh(g)}">UNTIL MIDNIGHT IN ${St.best.z.nm.toUpperCase()}</div>`}}}else{for(const e of[idl,ckk]){e.getAnimations().forEach(a=>a.cancel());e._on=false;e.style.display="none"}}
+const idl=$("#idle"),ckk=$("#clk"),nxe=$("#nx"),nw=Date.now();let va=false;
+if(show==="idle"){if(C.clock){if(!showClk&&nw>=nextClk){showClk=true;clkEnd=nw+C.clkDur*1e3}else if(showClk&&nw>clkEnd){showClk=false;nextClk=nw+C.clkEvery*1e3*(.5+R())}}if(!showAd&&C.adOn&&ads.length&&nw>=nextAd){showAd=true;adEnd=nw+C.adDur*1e3;adI=Math.floor(R()*ads.length)}else if(showAd&&nw>adEnd){showAd=false;nextAd=nw+C.adEvery*1e3*(.5+R())}va=showAd&&ads.length>0;if(!showNx&&C.nxOn&&nw>=nextNx){showNx=true;nxEnd=nw+C.nxDur*1e3}else if(showNx&&nw>nxEnd){showNx=false;nextNx=nw+C.nxEvery*1e3*(.5+R())}const vn=showNx&&!va,vc=C.clock&&showClk&&!va&&!vn;fade(nxe,vn,"flex");fade(ckk,vc,"block");fade(idl,!vc&&!vn,"flex");if(vn){const h=nxHtml(St.best,r);if(h!==lastNx){lastNx=h;nxe.innerHTML=h}}
+if(vc)clockTick();else{const s=Math.ceil(r/1e3),p=n=>String(n).padStart(2,"0"),tx=p(Math.floor(s/3600))+":"+p(Math.floor(s/60)%60)+":"+p(s%60),k=tx+St.best.z.nm+ul(St);if(k!==lastIdle){lastIdle=k;const f=sz.S*.2,g=sz.S*.045;idl.innerHTML=`<div style="font-size:${f}px;text-shadow:${sh(f)};font-variant-numeric:tabular-nums">${tx}</div><div style="font-size:${g}px;margin-top:${g}px;text-shadow:${sh(g)}">UNTIL ${ul(St)} IN ${St.best.z.nm.toUpperCase()}</div>`}}}else{for(const e of[idl,ckk,nxe]){e.getAnimations().forEach(a=>a.cancel());e._on=false;e.style.display="none"}}
 {const sp=$("#sp"),ad=$("#ad"),bv=C.sponsor&&!va;ad.style.display=va?"block":"none";if(va&&ad._i!==adI){ad.src=ads[adI];ad._i=adI}if(bv)fade(sp,true,"flex");else if(sp._on!==false){sp._on=false;sp.getAnimations().forEach(a=>a.cancel());sp.style.display="none"}}
-if(show==="msg"){if(txt!==lastTxt){lastTxt=txt;lastB=-9;setMsg(txt,!!cel)}if(cel){const b=Math.floor(cel.ago/7e3);if(b!==lastB){lastB=b;bounce(b===0)}}}else lastTxt=null;
-if(cel&&cel.ago<4e4&&C.fw){dT-=dt;if(dT<=0){dT=.3+R()*.5;const S=sz.S;dfx.burst(S*(.12+R()*.76),S*(.1+R()*.5),2+Math.floor(R()*4),[0,38])}}
+if(show==="msg"){if(txt!==lastTxt){lastTxt=txt;lastB=-9;setMsg(txt,!!cel,sub)}if(cel){const b=Math.floor(cel.ago/7e3);if(b!==lastB){lastB=b;bounce(b===0)}}}else lastTxt=null;
+if(cel&&cel.ago<4e4&&C.fw){dT-=dt;if(dT<=0){const hn=cel.test?test.hol:hol(cel.z,cel.n),hs=TH[hn]||[[0,38]];dT=(.3+R()*.5)*(hn==="HAPPY NEW YEAR"?.6:1);const S=sz.S;dfx.burst(S*(.12+R()*.76),S*(.1+R()*.5),2+Math.floor(R()*4),hs[Math.floor(R()*hs.length)])}}
 if(tgt>=bp)bp=tgt;else bp=Math.max(tgt,bp-dt*.1);
 const b=$("#ball"),cls="b"+(bimg?" img":"")+(lit?" on":"")+(gold&&lit?" gold":"");
 if(cls!==bcls){bcls=cls;b.className=cls.slice(2).trim();b.style.background=bimg?`center/cover url(${bimg})`:"";b.style.filter=lit?`brightness(1.2) saturate(1.2) drop-shadow(0 0 ${sz.d*.2}px rgba(150,195,255,.95))`:`brightness(${1-C.dark*.65}) grayscale(1) brightness(.7)`}
@@ -148,8 +242,8 @@ let stT=0;
 
 /* ---------- panel ---------- */
 const P=$("#panel");
-const F=[["clock","Show analog clock","c"],["sponsor","Sponsor bar","c"],["bannerH","Banner height (%)","r",6,30,1],["bannerC","Banner color","k"],["adOn","Show ad images","c"],["adEvery","Ad every ~(s)","r",20,600,10],["adDur","Ad duration (s)","r",5,60,1],["clkEvery","Clock every ~(s)","r",20,300,5],["clkDur","Clock duration (s)","r",5,30,1],["font","Font (type installed name)","t"],["numSize","Number size","r",.3,1.1,.01],["color","Text color","k"],["scale","Screen size","r",.5,1.25,.01],["glow","Screen glow","c"],["stars","Stars","c"],["fw","Fireworks","c"],["cf","Confetti","c"],["ballSize","Ball size","r",.4,2,.01],["poleSize","Pole size","r",.3,3,.01],["dark","Ball & pole darkness","r",0,1,.01],["music","Music on","c"],["vol","Music volume","r",0,1,.01],["rev","Reverb","r",0,1,.01],["echo","Echo","r",0,1,.01],["sfx","Effects volume","r",0,1,.01],["tick","Tick in last 10s","c"],["cdAt","Countdown audio at","s"]];
-const G=[["Countdown",["font","numSize","color","glow","fw","cf"]],["Screen, ball & sky",["scale","sponsor","bannerH","bannerC","stars","ballSize","poleSize","dark"]],["Between timezones",["clock","clkEvery","clkDur"]],["Advertisements",["adOn","adEvery","adDur"]],["Audio",["music","vol","rev","echo","sfx","tick","cdAt"]]];
+const F=[["clock","Show analog clock","c"],["sponsor","Sponsor bar","c"],["bannerH","Banner height (%)","r",6,30,1],["bannerC","Banner color","k"],["adOn","Show ad images","c"],["adEvery","Ad every ~(s)","r",20,600,10],["adDur","Ad duration (s)","r",5,60,1],["nxOn","Show “next up” list","c"],["nxEvery","Next list every ~(s)","r",20,300,5],["nxDur","Next list duration (s)","r",5,30,1],["clkEvery","Clock every ~(s)","r",20,300,5],["clkDur","Clock duration (s)","r",5,30,1],["font","Font (type installed name)","t"],["numSize","Number size","r",.3,1.1,.01],["color","Text color","k"],["scale","Screen size","r",.5,1.25,.01],["glow","Screen glow","c"],["stars","Stars","c"],["fw","Fireworks","c"],["cf","Confetti","c"],["ballSize","Ball size","r",.4,2,.01],["poleSize","Pole size","r",.3,3,.01],["dark","Ball & pole darkness","r",0,1,.01],["music","Music on","c"],["vol","Music volume","r",0,1,.01],["rev","Reverb","r",0,1,.01],["echo","Echo","r",0,1,.01],["sfx","Effects volume","r",0,1,.01],["tick","Tick in last 10s","c"],["cdAt","Countdown audio at","s"]];
+const G=[["Countdown",["font","numSize","color","glow","fw","cf"]],["Screen, ball & sky",["scale","sponsor","bannerH","bannerC","stars","ballSize","poleSize","dark"]],["Between timezones",["clock","clkEvery","clkDur","nxOn","nxEvery","nxDur"]],["Advertisements",["adOn","adEvery","adDur"]],["Audio",["music","vol","rev","echo","sfx","tick","cdAt"]]];
 const FS={cfg:0,cus:0},FL=[["Barlow Condensed","Barlow Condensed (default)"],["Oswald","Oswald"],["Anton","Anton"]];
 function fopts(){const o=[...FL];if(FS.cfg)o.unshift(["CfgFont","Your font (assets/font file)"]);if(FS.cus)o.push(["Custom","Imported font"]);if(!o.some(x=>x[0]==C.font))o.push([C.font,C.font]);return o.map(([v,l])=>`<option value="${v}" ${v==C.font?"selected":""}>${l}</option>`).join("")}
 const refreshFont=()=>{const e=P.querySelector("[data-k=font]");if(e)e.innerHTML=fopts()};
@@ -159,20 +253,21 @@ P.innerHTML=`<div class="tabs"><button data-t="s" class="on">Settings</button><b
 <div id="ts">${G.map(([n,ks],i)=>`<details ${i<2?"open":""}><summary>${n}</summary>${ks.map(k=>row(F.find(f=>f[0]==k))).join("")}</details>`).join("")}<datalist id="fl"><option>Barlow Condensed</option><option>Oswald</option><option>Anton</option><option>Narrow DIN 2014</option><option>Bahnschrift</option></datalist>
 <h4>Import (this visit only)</h4><p class="sm">Files imported here are forgotten on reload. To keep them permanently, put them in the site's assets/ folder (see README).</p><div class="g">${fi("ff","Font file",".ttf,.otf,.woff,.woff2")}${fi("bi","Ball image","image/*")}${fi("ms","Music (MP3s)","audio/*",1)}${fi("bs","Sponsor logo","image/*")}${fi("adf","Ad images","image/*",1)}${fi("yf","Year font",".ttf,.otf,.woff,.woff2")}${fi("yi","Year image","image/*")}${fi("cd","Countdown audio","audio/*")}</div><div class="r"><span>Countdown audio is for</span><select id="cdl"><option>60</option><option>30</option><option>20</option><option>10</option></select></div><div id="cdi" class="sm">Pick a length, then import its MP3. Set: none</div><div id="ldi" class="sm"></div>
 <p class="sm">Narrow DIN 2014 is licensed, so Barlow Condensed is the stand-in. Import it or type its name if installed. YouTube can’t be routed through reverb/echo, so use MP3 files.</p></div>
-<div id="tc" hidden><div id="st" class="st"></div><h4>Test countdown</h4><p class="sm">Tests are separate: real timezone countdowns always stay accurate.</p><div class="r"><span>Place shown</span><select id="zs"></select></div><div class="r"><span>Length (s)</span><select id="tl2"><option>10</option><option selected>20</option><option>30</option><option>60</option></select></div><div class="r"><span>Message</span><select id="tm"><option value="">Midnight</option><option>HAPPY NEW YEAR</option><option>MERRY CHRISTMAS</option></select></div><div class="r"><span>Start at (blank = now)</span><input type="time" step="1" id="tt"></div>
-<div class="g"><button data-a="test">Start / schedule test</button><button data-a="cancel">Cancel test</button><button data-a="clock">Show clock</button><button data-a="ad">Show ad</button><button data-a="up">Raise ball</button><button data-a="fs">Fullscreen</button></div>
+<div id="tc" hidden><div id="st" class="st"></div><h4>Test countdown</h4><p class="sm">Tests are separate: real timezone countdowns always stay accurate.</p><div class="r"><span>Place shown</span><select id="zs"></select></div><div class="r"><span>Length (s)</span><select id="tl2"><option>10</option><option selected>20</option><option>30</option><option>60</option></select></div><div class="r"><span>Message</span><select id="tm"><option value="auto">Auto (follow the date)</option><option value="">Plain midnight</option>${Object.values(HD).map(v=>`<option>${v[0]}</option>`).join("")}</select></div><div class="r"><span>Start at (blank = now)</span><input type="time" step="1" id="tt"></div>
+<div class="g"><button data-a="test">Start / schedule test</button><button data-a="cancel">Cancel test</button><button data-a="clock">Show clock</button><button data-a="ad">Show ad</button><button data-a="nx">Show next list</button><button data-a="up">Raise ball</button><button data-a="fs">Fullscreen</button></div>
 <h4>Fireworks</h4><div class="g"><select id="lv">${[1,2,3,4,5,6].map(i=>`<option>${i}</option>`)}</select><button data-a="fire">Launch now</button></div>
 <h4>Firework schedule (T-seconds)</h4><div id="tl"></div><div class="g"><input type="number" id="ss" min="0" max="60" value="20" style="width:60px"><select id="sl">${[1,2,3,4,5,6].map(i=>`<option>${i}</option>`)}</select><button data-a="add">Add</button></div><div id="sc" class="sm"></div></div>`;
-const zsel=()=>{const z=$("#zs");if(!z.options.length){z.innerHTML=TZ.map(x=>`<option>${x[1]}</option>`).join("");z.value="New York"}};
+const zsel=()=>{const z=$("#zs");if(!z.options.length){z.innerHTML=PL.flatMap(e=>e.nm).map(x=>`<option>${x}</option>`).join("");z.value="New York"}};
 const slist=()=>{const d=[...Object.entries(SCH(60)).map(([s,l])=>({s:+s,l})),{s:0,l:6}].map(x=>({...x,d:1})),all=[...d,...CUS.map((c,i)=>({...c,i}))].sort((a,b)=>b.s-a.s);$("#tl").innerHTML=all.map(x=>`<i title="T-${x.s}s level ${x.l}" style="left:${(60-x.s)/60*96+2}%;background:hsl(${50-x.l*8} 90% ${70-x.l*3}%);${x.d?"":"top:19px;border:2px solid #fff;box-sizing:border-box"}"></i>`).join("")+'<span style="position:absolute;left:4px;bottom:1px;font-size:9px;color:#6c7480">60s</span><span style="position:absolute;right:4px;bottom:1px;font-size:9px;color:#6c7480">0</span>';$("#sc").innerHTML=all.map(x=>`T-${x.s}s → level ${x.l} ${x.d?'<span style="color:#6c7480">(default)</span>':`<a href="#" data-a="del" data-i="${x.i}" style="color:#8fb4ff">remove</a>`}`).join("<br>")};
 P.addEventListener("input",e=>{const el=e.target,k=el.dataset.k;if(!k)return;aud();C[k]=el.type=="checkbox"?el.checked:el.type=="range"?+el.value:k=="cdAt"?+el.value:el.value;if(k=="font")C.fontUser=1;save();layout()});
 P.addEventListener("click",e=>{const b=e.target.closest("[data-t],[data-a]");if(!b)return;const a=b.dataset.a;aud();
 if(b.dataset.t){P.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x==b));$("#ts").hidden=b.dataset.t!="s";$("#tc").hidden=b.dataset.t!="c";if(b.dataset.t=="c"){zsel();slist()}return}
 e.preventDefault();
-if(a=="test"){const tv=$("#tt").value,L=+$("#tl2").value;let at=Date.now();if(tv){const d=new Date(),[h,m,s]=tv.split(":").map(Number);d.setHours(h,m,s||0,0);at=d.getTime();if(at<Date.now()-1e3)at+=864e5}test={at,end:at+L*1e3,L,nm:$("#zs").value||"New York",hol:$("#tm").value};lastNum=-1;holdUp=0}
+if(a=="test"){const tv=$("#tt").value,L=+$("#tl2").value;let at=Date.now();if(tv){const d=new Date(),[h,m,s]=tv.split(":").map(Number);d.setHours(h,m,s||0,0);at=d.getTime();if(at<Date.now()-1e3)at+=864e5}test={at,end:at+L*1e3,L,nm:$("#zs").value||"New York",pl:(()=>{const n=$("#zs").value||"New York",en=PL.find(e=>e.nm.includes(n));return en?[n,...en.nm.filter(x=>x!==n)]:[n]})(),hol:tmv()};lastNum=-1;holdUp=0}
 if(a=="cancel"){test=null;lastNum=-1}
 if(a=="clock"){showClk=true;clkEnd=Date.now()+C.clkDur*1e3}
 if(a=="ad"){showAd=true;adEnd=Date.now()+C.adDur*1e3;adI=Math.floor(R()*ads.length)}
+if(a=="nx"){showNx=true;nxEnd=Date.now()+C.nxDur*1e3}
 if(a=="up"){const s=state(now());holdUp=s.cel?s.cel.n:s.best.n;bp=0}
 if(a=="fs")document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
 if(a=="fire")fire(+$("#lv").value);
