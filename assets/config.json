@@ -1,0 +1,20 @@
+{
+  "sponsorLogo": "assets/img/logo.png",
+  "ballImage": "",
+  "yearImage": "",
+  "yearFont": "",
+  "font": "assets/fonts/countdown.woff2",
+  "ads": ["assets/ads/ad1.png", "assets/ads/ad2.png"],
+  "music": ["assets/music/track1.mp3"],
+  "countdownAudio": {
+    "60": "assets/audio/countdown-60.mp3",
+    "30": "",
+    "20": "assets/audio/countdown-20.mp3",
+    "10": ""
+  },
+  "settings": {
+    "bannerH": 15,
+    "bannerC": "#34383d",
+    "cdAt": 59.5
+  }
+}
